@@ -1,0 +1,5 @@
+# internal design notes, not part of the public site
+PRODUCT.md
+DESIGN.md
+.impeccable/
+*.webp.json

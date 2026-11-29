@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Course — Mega Skill</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05060b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Onest:wght@400..600&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+/* shortcut: tokens and buttons are copied from index.html; move them to a shared css file if more pages appear */
+:root{
+  --ink:#05060b; --pane:#0c0f1c; --pane-2:#111528;
+  --line:rgba(150,168,255,.13); --line-2:rgba(150,168,255,.26);
+  --text:#eef1ff; --muted:#a3abcf; --dim:#7a83a8;
+  --cobalt:#2f5bff; --cobalt-2:#2449e6; --cobalt-hi:#a9baff; --ice:#e8ecff; --ice-ink:#0b1033;
+  --display:"Bricolage Grotesque", "Onest", system-ui, sans-serif;
+  --body:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Fragment Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r:14px; --r-lg:22px; --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scrollbar-color:#2a3360 var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--cobalt);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:#232b52;border-radius:8px;border:3px solid var(--ink)}
+:focus-visible{outline:2px solid var(--cobalt-hi);outline-offset:3px;border-radius:6px}
+a{color:var(--cobalt-hi);text-underline-offset:.22em;text-decoration-thickness:1px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+code{font-family:var(--mono);font-size:.88em}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--cobalt);color:#fff;padding:10px 14px;border-radius:10px;z-index:50}
+.skip:focus{left:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:42px;padding:0 1em;border-radius:12px;border:1px solid transparent;font:600 14.5px/1 var(--body);text-decoration:none;cursor:pointer;transition:background .25s var(--ease),border-color .25s,color .25s;white-space:nowrap}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-primary{background:var(--cobalt);color:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.7)}
+.btn-primary:hover{background:var(--cobalt-2)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-done{background:rgba(126,226,184,.12);border-color:rgba(126,226,184,.5);color:#bff3dc}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(5,6,11,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:18px;height:62px;padding:0 clamp(16px,3vw,28px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 16px/1 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.brand svg{width:24px;height:24px}
+.brand span{color:var(--dim);font-weight:600}
+.progress{flex:1;display:flex;align-items:center;gap:12px;max-width:420px;margin-left:auto}
+.progress-track{flex:1;height:6px;border-radius:6px;background:#1a2040;overflow:hidden}
+.progress-track i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:6px;transition:width .6s var(--ease)}
+.progress-text{font-size:13.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:720px){.brand span,.bar .back-label{display:none}.progress{max-width:none}}
+
+/* layout */
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:calc(100dvh - 62px)}
+.toc{border-right:1px solid var(--line);padding:18px 14px 40px;position:sticky;top:62px;height:calc(100dvh - 62px);overflow:auto}
+.toc-toggle{display:none}
+.module{margin-bottom:6px}
+.module summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 8px;border-radius:12px;transition:background .2s}
+.module summary::-webkit-details-marker{display:none}
+.module summary:hover{background:rgba(255,255,255,.03)}
+.module .num{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:600 13px/1 var(--body);background:var(--pane-2);border:1px solid var(--line-2);color:var(--muted);font-variant-numeric:tabular-nums}
+.module.complete .num{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.module .mt{font-weight:600;font-size:14.5px;line-height:1.3}
+.module .mc{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.lessons{list-style:none;margin:2px 0 8px;padding:0 0 0 18px;display:grid;gap:2px}
+.lesson-link{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:14px;line-height:1.35;transition:background .2s,color .2s}
+.lesson-link:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.lesson-link[aria-current="page"]{background:rgba(47,91,255,.14);color:#fff}
+.lesson-link small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.st{width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid #39426e;display:grid;place-items:center}
+.st svg{width:11px;height:11px}
+.done .st{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.soon .st{border-style:dashed}
+
+/* lesson */
+.main{padding:clamp(18px,3vw,36px) clamp(16px,4vw,48px) 80px;max-width:1040px;width:100%;min-width:0}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line-2);background:#080a14}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05060b}
+.placeholder{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(70% 90% at 50% 120%,rgba(47,91,255,.22),transparent 70%),#080a14}
+.placeholder svg{width:44px;height:44px;color:var(--cobalt-hi)}
+.placeholder b{font:700 clamp(1.1rem,2.4vw,1.5rem)/1.2 var(--display);letter-spacing:-.02em}
+.placeholder p{color:var(--muted);font-size:14.5px;max-width:42ch}
+.ph-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:600 12.5px/1 var(--body);border:1px solid var(--line-2);color:var(--muted)}
+.pill.live{border-color:rgba(126,226,184,.5);color:#bff3dc}
+.pill.rec{border-color:rgba(77,116,255,.55);color:var(--cobalt-hi)}
+.lesson-head{margin:28px 0 18px;display:grid;gap:12px}
+.lesson-head h1{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.035em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--dim);font-size:14px}
+.prose{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:70ch;color:#cfd5f0}
+.prose h2{font-size:1.25rem;margin-top:10px;color:var(--text)}
+.prose ul,.prose ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.prose li::marker{color:var(--cobalt-hi)}
+.steps{list-style:none;padding:0 !important;counter-reset:s}
+.steps > li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px}
+.steps > li::before{content:counter(s);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--pane-2);border:1px solid var(--line-2);font:600 13px/1 var(--body);color:var(--cobalt-hi)}
+pre{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:#070912;border:1px solid var(--line);overflow:auto;font:400 12.8px/1.6 var(--mono);color:#cfd6f7}
+.os{font-size:12.5px;color:var(--dim);margin-top:10px;display:block}
+.guides{display:flex;flex-wrap:wrap;gap:8px}
+.guides code{padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--cobalt-hi);font-size:12.5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.actions .spacer{flex:1}
+.acct{display:flex;align-items:center;gap:8px}
+.acct .who{font-size:13px;color:var(--muted);max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice{margin:14px clamp(16px,3vw,28px) 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line-2);background:rgba(47,91,255,.12);color:var(--text);font-size:14.5px}
+.auth{width:min(420px,calc(100% - 32px));padding:26px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#0b0e1a;color:var(--text);box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.auth::backdrop{background:rgba(3,4,8,.74)}
+.auth form{display:grid;gap:14px}
+.auth h2{font-size:1.35rem}
+.auth p{margin:0;color:var(--muted);font-size:14px}
+.auth label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.auth input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:#070912;color:var(--text);font:400 15px var(--body)}
+.auth input:focus-visible{outline:2px solid var(--cobalt-hi);outline-offset:1px}
+.auth .err{color:#ffb3bb;font-size:13.5px;min-height:1.2em}
+.auth .row{display:flex;gap:10px;justify-content:flex-end}
+@media (max-width:760px){.acct .who,.back-label{display:none}}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .toc-toggle{display:flex;width:100%;justify-content:space-between}
+  .toc-list[hidden]{display:none}
+  .toc-list{padding-top:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to lesson</a>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="index.html" aria-label="Back to Mega Skill home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#2f5bff"/><circle cx="10" cy="16" r="3.2" fill="#fff"/><path d="M13 16h3.5M16.5 16 21 9.5M16.5 16H22M16.5 16 21 22.5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="22.6" cy="8.6" r="2.1" fill="#fff"/><circle cx="23.6" cy="16" r="2.1" fill="#cfd8ff"/><circle cx="22.6" cy="23.4" r="2.1" fill="#fff"/></svg>
+      Mega Skill <span>Course</span>
+    </a>
+    <div class="progress" aria-label="Course progress">
+      <div class="progress-track" aria-hidden="true"><i id="progBar"></i></div>
+      <span class="progress-text" id="progText">0 of 0 done</span>
+    </div>
+    <div class="acct" id="acct"></div>
+    <a class="btn btn-ghost" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="back-label">Back to site</span></a>
+  </div>
+</header>
+
+<p class="notice" id="notice" role="status" hidden></p>
+
+<dialog class="auth" id="authDlg" aria-labelledby="authTitle">
+  <form id="authForm">
+    <h2 id="authTitle">Sign in</h2>
+    <p id="authMsg">Use the email from your purchase and your password.</p>
+    <label id="emailRow">Email<input id="authEmail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="authPass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <p class="err" id="authErr" role="alert"></p>
+    <div class="row"><button class="btn btn-ghost" type="button" id="authCancel">Cancel</button><button class="btn btn-primary" type="submit" id="authGo">Sign in</button></div>
+  </form>
+</dialog>
+
+<div class="layout">
+  <nav class="toc" aria-label="Course lessons">
+    <button class="btn btn-ghost toc-toggle" type="button" aria-expanded="false" aria-controls="tocList" id="tocToggle"><span>All lessons</span><span id="tocCount"></span></button>
+    <div class="toc-list" id="tocList"></div>
+  </nav>
+  <main class="main" id="lesson" tabindex="-1"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== Edit here: the Supabase project that checks purchases (the URL and publishable key are meant to be public) ===== */
+const BACKEND = { url: "https://gpxddwkgttlngbafvspz.supabase.co", key: "sb_publishable_nSyhGOQdH9iAPf_XHTZzQg_jrsa7Xdf" };
+const sb = window.supabase ? window.supabase.createClient(BACKEND.url, BACKEND.key) : null;
+let user = null, plan = null;   // plan: "course" (videos + skill), "skill" (skill only) or null
+const signedUrls = new Map();   // file -> short-lived link for this visit
+
+/* ===== Edit here: modules and lessons. `video` takes a YouTube link or a file in videos/ (e.g. "videos/vfx.mp4"). ===== */
+const COURSE = [
+  { title: "Set up your workshop", lessons: [
+    { id: "welcome", title: "How this course works", kind: "written",
+      summary: "One small Roblox game, from idea to launch, built with Claude Code and Mega Skill. Here is how the lessons, the skill and your progress fit together.",
+      body: `<p>Every module adds one layer to the same game: a plan, the core loop, the interface, the effects, a 3D model from Blender and finally the launch. You can follow along with your own idea.</p>
+<h2>How lessons work</h2>
+<ul><li><b>Written lessons</b> are ready now. The setup lessons are written so you can start today.</li>
+<li><b>Video lessons</b> are part of the paid course. You watch them in your account on the course platform; this page shows what each one covers.</li>
+<li>Press <b>Mark as complete</b> to track your progress. It is saved in this browser.</li></ul>
+<h2>What you need</h2>
+<ul><li>A computer with Roblox Studio.</li><li>Claude Code.</li><li>Blender 5.2 or newer, only for the Blender module.</li></ul>`,
+      guides: [] },
+    { id: "install", title: "Install Claude Code and the skill", kind: "written",
+      summary: "Get Claude Code running, put Mega Skill in its skills folder and check that it loads.",
+      body: `<ol class="steps">
+<li><div><b>Install Claude Code.</b> Follow the official instructions at <a href="https://claude.com/claude-code" target="_blank" rel="noopener">claude.com/claude-code</a>.</div></li>
+<li><div><b>Put the skill in your skills folder.</b> Run one of these in a terminal.
+<span class="os">Windows (PowerShell)</span><pre>git clone https://github.com/RonaldoHub00/mega-skill-gamedev.git "$env:USERPROFILE\\.claude\\skills\\mega-skill-gamedev"</pre>
+<span class="os">macOS / Linux</span><pre>git clone https://github.com/RonaldoHub00/mega-skill-gamedev.git ~/.claude/skills/mega-skill-gamedev</pre></div></li>
+<li><div><b>Restart Claude Code.</b> Skills load when it starts.</div></li>
+<li><div><b>Try it.</b> Ask something like "Plan a cozy fishing game for Roblox". The router opens the planning guide and the cozy genre guide before it answers.</div></li>
+</ol>
+<p>To update the skill later, run <code>git pull</code> inside that folder.</p>`,
+      guides: ["SKILL.md (router)", "guias/planos/planejar-jogo", "guias/generos/cozy"] },
+    { id: "connect-mcp", title: "Connect Roblox Studio to Claude Code", kind: "written",
+      summary: "Let Claude read your open place, edit scripts and run playtests through Studio's built-in MCP server.",
+      body: `<ol class="steps">
+<li><div><b>Turn on the server in Studio.</b> Open Roblox Studio, then go to <b>Assistant → … → Manage MCP Servers → Enable Studio as MCP server</b>.</div></li>
+<li><div><b>Register it with Claude Code.</b> Run the line for your system once.
+<span class="os">Windows</span><pre>claude mcp add Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\\Roblox\\mcp.bat"</pre>
+<span class="os">macOS</span><pre>claude mcp add Roblox_Studio -- /Applications/RobloxStudio.app/Contents/MacOS/StudioMCP</pre></div></li>
+<li><div><b>Open your place and restart Claude Code.</b> Then ask it to describe your game tree. If it can list your services and scripts, you are connected.</div></li>
+</ol>
+<p>If it stops working after a Studio update, open <b>Manage MCP Servers</b> again and copy the current path.</p>`,
+      guides: ["guias/codigo/roblox-studio-mcp"] },
+    { id: "first-request", title: "Your first request, start to finish", kind: "video", video: "",
+      summary: "Watch one request go from plain words to working, tested code in Studio.",
+      learn: ["How to phrase requests the router understands", "Reading which guides it opened", "Checking the result with a playtest"],
+      guides: ["guias/codigo/roblox-studio-mcp", "guias/codigo/roblox-luau"] }
+  ]},
+  { title: "Turn an idea into a one-page plan", lessons: [
+    { id: "genre-loop", title: "Pick a genre and a core loop", kind: "video", video: "", summary: "Choose a genre that fits your idea and define the 30-second, 5-minute and come-back-tomorrow loops.", learn: ["Using the genre playbooks", "The three layers of a loop", "Spotting a loop that will not hold players"], guides: ["guias/generos/roblox-genre-patterns", "guias/design/roblox-game-design"] },
+    { id: "one-page-plan", title: "Write the one-page plan", kind: "video", video: "", summary: "Fill in the one-page template together with Claude and keep it short enough to build.", learn: ["The one-sentence pitch", "First 30 seconds of play", "Risks worth testing first"], guides: ["guias/planos/planejar-jogo"] },
+    { id: "mvp", title: "Scope the MVP and milestones", kind: "video", video: "", summary: "Cut the plan down to one playable slice and split the rest into testable milestones.", learn: ["What belongs in an MVP", "Milestones that end in something playable", "Writing an out-of-scope list"], guides: ["guias/planos/prototype-fast", "guias/planos/game-docs"] }
+  ]},
+  { title: "Build the core loop with safe server code", lessons: [
+    { id: "server-authority", title: "Server authority in practice", kind: "video", video: "", summary: "Why the server decides money, damage and items, and how to structure code so it does.", learn: ["Client asks, server decides", "Where each script lives", "Typed, strict Luau"], guides: ["guias/codigo/roblox-architecture", "guias/codigo/roblox-luau"] },
+    { id: "remotes", title: "Remotes that exploiters can't abuse", kind: "video", video: "", summary: "Validate every argument, rate-limit requests and test with an exploiter's mindset.", learn: ["Validating remote arguments", "Rate limits and cooldowns", "Common exploits and fixes"], guides: ["guias/codigo/roblox-networking", "guias/codigo/roblox-security"] },
+    { id: "saving", title: "Saving progress with DataStores", kind: "video", video: "", summary: "Load on join, save on leave and never lose a player's progress.", learn: ["UpdateAsync vs SetAsync", "Session locking", "Testing a save that fails"], guides: ["guias/codigo/roblox-data-stores"] }
+  ]},
+  { title: "UI that works on phones", lessons: [
+    { id: "hud-shop", title: "HUD and shop layout", kind: "video", video: "", summary: "Build a HUD and a shop that fit every screen, from a small phone to a wide monitor.", learn: ["Scale vs offset", "Safe areas and touch targets", "Wiring purchases safely"], guides: ["guias/ui/roblox-ui", "guias/sistemas/roblox-monetization"] },
+    { id: "ui-feel", title: "Make it feel good", kind: "video", video: "", summary: "Hover, press and reward feedback that makes menus feel alive without slowing players down.", learn: ["Button states", "Juice that stays readable", "Avoiding the generic AI look"], guides: ["guias/ui/momentum-ui-style", "guias/ux/game-ui-ux"] }
+  ]},
+  { title: "VFX, SFX and game feel", lessons: [
+    { id: "vfx", title: "Particles, beams and trails", kind: "video", video: "", summary: "Build a hit effect and a trail, then keep it light enough for phones.", learn: ["Emitter shapes and bursts", "Trails tied to animations", "Effect budgets on mobile"], guides: ["guias/vfx/roblox-animation-vfx", "guias/vfx/roblox-lighting"] },
+    { id: "sfx", title: "Sound that reacts", kind: "video", video: "", summary: "Add sound effects and music that respond to what the player does.", learn: ["2D vs 3D sound", "Volume and mixing", "Music that changes in combat"], guides: ["guias/sfx/roblox-audio", "guias/sfx/audio-design"] },
+    { id: "feel", title: "Hit feel and juice", kind: "video", video: "", summary: "Hit stop, screen shake and feedback that make every action land.", learn: ["Impact in 100 ms", "Camera shake done right", "When to stop adding juice"], guides: ["guias/ux/game-feel"] }
+  ]},
+  { title: "From Blender to Roblox", lessons: [
+    { id: "model", title: "Model a low-poly prop", kind: "video", video: "", summary: "Model, UV and texture a game-ready prop with Claude driving Blender.", learn: ["Blocking out shapes", "Clean UVs", "Simple materials that export well"], guides: ["guias/blender/blender-core", "guias/blender/blender-hardsurface-modeling"] },
+    { id: "export", title: "Export at Roblox scale", kind: "video", video: "", summary: "Optimize the model and bring it into Studio at the right size.", learn: ["Polygon budgets", "Export settings for Roblox", "Checking it in Studio"], guides: ["guias/blender/blender-game-optimization", "guias/blender/blender-export-pipelines"] }
+  ]},
+  { title: "Test, publish and keep players coming back", lessons: [
+    { id: "playtest", title: "Playtest with Studio MCP", kind: "video", video: "", summary: "Let Claude run playtests, read the output and fix what breaks.", learn: ["Automated playtests", "Reading the console", "A QA checklist"], guides: ["guias/codigo/roblox-testing", "guias/codigo/roblox-studio-mcp"] },
+    { id: "publish", title: "Publish checklist", kind: "video", video: "", summary: "Everything to check before you hit publish.", learn: ["Performance on phones", "Security review", "Store page basics"], guides: ["guias/codigo/roblox-code-review", "guias/codigo/roblox-performance"] },
+    { id: "retention", title: "Keep players coming back", kind: "video", video: "", summary: "Daily rewards, events and fair monetization that bring players back.", learn: ["Reading retention numbers", "Events and updates", "Monetization without pay-to-win"], guides: ["guias/design/roblox-retention-monetization", "guias/sistemas/roblox-analytics-liveops"] }
+  ]}
+];
+/* ====================================================================================================== */
+
+const LESSONS = COURSE.flatMap((m, mi) => m.lessons.map((l, li) => ({ ...l, mi, li })));
+console.assert(new Set(LESSONS.map(l => l.id)).size === LESSONS.length, "lesson ids must be unique");
+const KEY = "megaskill-progress";
+const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return new Set(); } };
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch {} };
+let done = load();
+
+const ICON_CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6 9.5 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_LOCK = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="31" r="2.4" fill="currentColor"/></svg>';
+const ICON_FILM = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="26" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 21l10-6v18l-10-6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="14" cy="20" r="2.2" fill="currentColor"/></svg>';
+const isReady = l => l.kind === "written" || !!l.video;
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* youtube.com/watch?v=ID, youtu.be/ID or /embed/ID -> privacy-enhanced embed; anything else is ignored */
+function embedUrl(url){
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0` : "";
+}
+console.assert(embedUrl("https://youtu.be/dQw4w9WgXcQ").endsWith("/dQw4w9WgXcQ?rel=0") && embedUrl("https://example.com/x") === "", "embedUrl");
+/* a video file shipped with the site, e.g. "videos/vfx.mp4" (relative path only) */
+const localVideo = url => /^[\w\/.-]+\.mp4$/.test(String(url)) && !String(url).includes("..") ? String(url) : "";
+console.assert(localVideo("videos/vfx.mp4") === "videos/vfx.mp4" && localVideo("https://x.com/a.mp4") === "" && localVideo("../a.mp4") === "", "localVideo");
+
+const tocList = document.getElementById("tocList"), main = document.getElementById("lesson");
+function renderToc(current){
+  tocList.innerHTML = COURSE.map((m, mi) => {
+    const ls = m.lessons, n = ls.filter(l => done.has(l.id)).length, open = ls.some(l => l.id === current.id);
+    return `<details class="module${n === ls.length ? " complete" : ""}"${open ? " open" : ""}>
+      <summary><span class="num">${n === ls.length ? ICON_CHECK : mi + 1}</span><span class="mt">${esc(m.title)}</span><span class="mc">${n}/${ls.length}</span></summary>
+      <ul class="lessons">${ls.map(l => {
+        const cls = done.has(l.id) ? "done" : isReady(l) ? "" : "soon";
+        return `<li class="${cls}"><a class="lesson-link" href="#l=${l.id}"${l.id === current.id ? ' aria-current="page"' : ""}>
+          <span class="st">${done.has(l.id) ? ICON_CHECK : ""}</span>
+          <span>${esc(l.title)}<small>${l.kind === "written" ? "Written lesson" : (l.video || plan === "course") ? "Video" : "Video · in the course"}</small></span></a></li>`;
+      }).join("")}</ul></details>`;
+  }).join("");
+  const total = LESSONS.length, n = LESSONS.filter(l => done.has(l.id)).length;
+  document.getElementById("progBar").style.width = (n / total * 100) + "%";
+  document.getElementById("progText").textContent = `${n} of ${total} done`;
+  document.getElementById("tocCount").textContent = `${n}/${total}`;
+}
+
+function renderLesson(l){
+  const idx = LESSONS.indexOf(l), prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+  const file = l.video ? localVideo(l.video) : "";
+  const src = file || (l.video ? embedUrl(l.video) : "");
+  const owned = l.kind === "video" && !src && plan === "course";
+  const locked = user && plan === "skill"
+    ? `<b>Not in your plan</b><p>Your plan includes the skill. Get the course to unlock all 17 video lessons.</p><div class="ph-row"><a class="btn btn-primary" href="index.html#pricing">Get the course</a></div>`
+    : `<b>Part of the video course</b><p>Already bought it? Sign in to watch. New here? Get the course to unlock all 17 videos.</p><div class="ph-row">${user ? "" : '<button class="btn btn-primary" type="button" data-signin>Sign in</button>'}<a class="btn ${user ? "btn-primary" : "btn-ghost"}" href="index.html#pricing">Get the course</a></div>`;
+  const player = l.kind === "written" ? "" : `<div class="player">${file
+    ? `<video src="${esc(file)}" controls playsinline preload="metadata" aria-label="${esc(l.title)}"></video>`
+    : src
+    ? `<iframe src="${src}" title="${esc(l.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+    : owned
+    ? `<video controls playsinline preload="metadata" aria-label="${esc(l.title)}" data-lesson="${l.id}"></video>`
+    : `<div class="placeholder">${ICON_LOCK}${locked}</div>`}</div>`;
+  const status = l.kind === "written" ? '<span class="pill live">Written lesson · ready</span>' : (src || owned) ? '<span class="pill live">Video · ready</span>' : '<span class="pill rec">Video · in the course</span>';
+  const learn = l.learn ? `<h2>What you'll learn</h2><ul>${l.learn.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const guides = l.guides.length ? `<h2>Guides this lesson uses</h2><div class="guides">${l.guides.map(g => `<code>${esc(g)}</code>`).join("")}</div>` : "";
+  const isDone = done.has(l.id);
+  main.innerHTML = `${player}
+    <div class="lesson-head"><h1>${esc(l.title)}</h1>
+      <div class="meta"><span>Module ${l.mi + 1} · Lesson ${l.li + 1} of ${COURSE[l.mi].lessons.length}</span>${status}</div></div>
+    <div class="prose"><p>${esc(l.summary)}</p>${l.body || ""}${learn}${guides}</div>
+    <div class="actions">
+      <button class="btn ${isDone ? "btn-done" : "btn-primary"}" type="button" id="doneBtn" aria-pressed="${isDone}">${isDone ? ICON_CHECK.replace('viewBox="0 0 12 12"', 'viewBox="0 0 12 12" width="16" height="16"') + " Completed" : "Mark as complete"}</button>
+      <span class="spacer"></span>
+      ${prev ? `<a class="btn btn-ghost" href="#l=${prev.id}">Previous</a>` : ""}
+      ${next ? `<a class="btn btn-ghost" href="#l=${next.id}">Next lesson</a>` : ""}
+    </div>`;
+  document.getElementById("doneBtn").addEventListener("click", () => {
+    done.has(l.id) ? done.delete(l.id) : done.add(l.id); save(done);
+    renderToc(l); renderLesson(l); document.getElementById("doneBtn").focus();
+  });
+  const v = main.querySelector("video[data-lesson]");
+  if (v) loadVideo(v, l.id);
+  main.querySelector("[data-signin]")?.addEventListener("click", () => openAuth("signin"));
+}
+
+/* ===== paid access: sign-in, plan, and short-lived links to the private files ===== */
+const noticeEl = document.getElementById("notice");
+const notice = msg => { noticeEl.textContent = msg; noticeEl.hidden = !msg; };
+
+async function fileUrl(file){
+  if (signedUrls.has(file)) return signedUrls.get(file);
+  const { data, error } = await sb.functions.invoke("media", { body: { file } });
+  if (error || !data?.url) throw error || new Error("no link");
+  signedUrls.set(file, data.url);
+  return data.url;
+}
+async function loadVideo(v, id){
+  try { v.src = await fileUrl(`videos/${id}.mp4`); }
+  catch { v.outerHTML = `<div class="placeholder">${ICON_LOCK}<b>This video didn't load</b><p>Refresh the page. If it keeps happening, sign out and sign in again.</p></div>`; }
+}
+
+const acct = document.getElementById("acct");
+function renderAcct(){
+  if (!sb) { acct.innerHTML = ""; return; }
+  acct.innerHTML = user
+    ? `<span class="who" title="${esc(user.email)}">${esc(user.email)}</span>${plan ? '<button class="btn btn-ghost" type="button" id="dlSkill">Download skill</button>' : ""}<button class="btn btn-ghost" type="button" id="signOut">Sign out</button>`
+    : '<button class="btn btn-primary" type="button" id="signIn">Sign in</button>';
+  acct.querySelector("#signIn")?.addEventListener("click", () => openAuth("signin"));
+  acct.querySelector("#signOut")?.addEventListener("click", () => sb.auth.signOut());
+  acct.querySelector("#dlSkill")?.addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { location.href = await fileUrl("mega-skill-gamedev.zip"); }
+    catch { notice("The download didn't start. Try again in a moment."); }
+    finally { b.disabled = false; }
+  });
+}
+
+async function setUser(u){
+  user = u || null; plan = null; signedUrls.clear();
+  if (user) {
+    const { data } = await sb.from("purchases").select("plan");   // row-level security returns only this buyer's rows
+    const plans = new Set((data || []).map(r => r.plan));
+    plan = plans.has("course") ? "course" : plans.size ? "skill" : null;
+  }
+  renderAcct(); route(false);
+}
+
+const dlg = document.getElementById("authDlg"), $ = id => document.getElementById(id);
+let authMode = "signin";
+function openAuth(mode, msg, email){
+  authMode = mode;
+  const setPw = mode === "setpw";
+  $("authTitle").textContent = setPw ? "Create your password" : "Sign in";
+  $("authMsg").textContent = msg || (setPw ? `You're in. Pick a password so you can come back anytime as ${user?.email ?? "you"}.` : "Use the email from your purchase and your password.");
+  $("emailRow").hidden = setPw; $("authEmail").required = !setPw;
+  if (email) $("authEmail").value = email;
+  $("authPass").value = ""; $("authPass").autocomplete = setPw ? "new-password" : "current-password";
+  $("authGo").textContent = setPw ? "Save password" : "Sign in";
+  $("authCancel").textContent = setPw ? "Later" : "Cancel";
+  $("authErr").textContent = "";
+  dlg.showModal();
+  (setPw || email ? $("authPass") : $("authEmail")).focus();
+}
+$("authCancel").addEventListener("click", () => dlg.close());
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("authPass").value;
+  if (pw.length < 8) { $("authErr").textContent = "Use at least 8 characters."; return; }
+  $("authGo").disabled = true; $("authErr").textContent = "";
+  const { error } = authMode === "setpw"
+    ? await sb.auth.updateUser({ password: pw, data: { has_password: true } })
+    : await sb.auth.signInWithPassword({ email: $("authEmail").value.trim(), password: pw });
+  $("authGo").disabled = false;
+  if (error) {
+    $("authErr").textContent = authMode === "setpw" ? "Couldn't save that password. Try a longer one." : "Wrong email or password. Forgot it? Reply to your purchase receipt and we'll help.";
+    return;
+  }
+  dlg.close();
+  if (authMode === "setpw") notice("Password saved. Next time, sign in with your email and this password.");
+});
+
+async function boot(){
+  if (!sb) { notice("Sign-in is unavailable right now. Refresh the page in a moment."); return; }
+  const { data: { session } } = await sb.auth.getSession();   // also reads a sign-in link that just brought the buyer here
+  const q = new URLSearchParams(location.search);
+  const paid = q.get("paid"), welcome = q.has("welcome");
+  if (paid || welcome || /access_token|error_description/.test(location.hash)) {
+    history.replaceState(null, "", location.pathname + (/^#l=/.test(location.hash) ? location.hash : ""));
+  }
+  await setUser(session?.user);
+  sb.auth.onAuthStateChange((event, s) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") setTimeout(() => setUser(s?.user), 0);
+  });
+  if (paid) {
+    notice("Confirming your payment…");
+    const { data } = await sb.functions.invoke("claim", { body: { session_id: paid } });
+    if (data?.link) { location.href = data.link; return; }   // one-time sign-in link: lands back here, signed in
+    if (data?.claimed) {
+      notice(`Payment confirmed for ${data.email}.`);
+      if (!user) openAuth("signin", "Your payment is confirmed. Sign in with your email and password.", data.email);
+    } else {
+      notice("We couldn't confirm your payment yet. Refresh this page in a minute. If it still fails, reply to your receipt and we'll help.");
+    }
+    return;
+  }
+  if (welcome && user) {
+    notice(plan === "course" ? "Welcome! All 17 video lessons are unlocked." : "Welcome! Your skill download is ready at the top of the page.");
+    if (!user.user_metadata?.has_password) openAuth("setpw");
+  }
+}
+
+function route(focus){
+  const id = (location.hash.match(/l=([\w-]+)/) || [])[1];
+  const l = LESSONS.find(x => x.id === id) || LESSONS.find(x => isReady(x) && !done.has(x.id)) || LESSONS[0];
+  renderToc(l); renderLesson(l);
+  document.title = `${l.title} — Mega Skill Course`;
+  if (focus) { main.focus({ preventScroll: true }); scrollTo({ top: 0 }); if (innerWidth <= 900) setToc(false); }
+}
+const toggle = document.getElementById("tocToggle");
+const setToc = open => { toggle.setAttribute("aria-expanded", String(open)); if (innerWidth <= 900) tocList.hidden = !open; };
+toggle.addEventListener("click", () => setToc(toggle.getAttribute("aria-expanded") !== "true"));
+const syncToc = () => { tocList.hidden = innerWidth <= 900 && toggle.getAttribute("aria-expanded") !== "true"; };
+addEventListener("resize", syncToc); syncToc();
+addEventListener("hashchange", () => route(true));
+route(false);
+boot();
+</script>
+</body>
+</html>
