@@ -1,0 +1,9 @@
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+PRODUCT.md
+DESIGN.md
+.impeccable
+*.webp.json
