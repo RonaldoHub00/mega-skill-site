@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in — Mega Skill</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05060b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Onest:wght@400..600&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+/* shortcut: tokens and buttons are copied from course.html; move them to a shared css file if more pages appear */
+:root{
+  --ink:#05060b; --pane:#0c0f1c; --line:rgba(150,168,255,.13); --line-2:rgba(150,168,255,.26);
+  --text:#eef1ff; --muted:#a3abcf; --dim:#7a83a8;
+  --cobalt:#2f5bff; --cobalt-2:#2449e6; --cobalt-hi:#a9baff;
+  --display:"Bricolage Grotesque", "Onest", system-ui, sans-serif;
+  --body:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-lg:22px; --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(60% 50% at 50% 0%,rgba(47,91,255,.18),transparent 70%),var(--ink);color:var(--text);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;display:grid;grid-template-rows:auto 1fr;padding:0 clamp(16px,3vw,28px)}
+:focus-visible{outline:2px solid var(--cobalt-hi);outline-offset:3px;border-radius:6px}
+a{color:var(--cobalt-hi);text-underline-offset:.22em;text-decoration-thickness:1px}
+h1{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0;font-size:clamp(1.6rem,4vw,2rem)}
+p{margin:0;text-wrap:pretty}
+.top{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 17px/1 var(--display);letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.wrap{display:grid;place-items:center;padding:24px 0 64px}
+.card{width:min(440px,100%);padding:30px;border-radius:var(--r-lg);border:1px solid var(--line-2);background:#0b0e1a;box-shadow:0 40px 90px -30px rgba(0,0,0,.9);display:grid;gap:18px}
+.sub{color:var(--muted);font-size:14.5px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+input{min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:#070912;color:var(--text);font:400 15px var(--body)}
+input:focus-visible{outline:2px solid var(--cobalt-hi);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:0 1em;border-radius:12px;border:1px solid transparent;font:600 15px/1 var(--body);text-decoration:none;cursor:pointer;transition:background .25s var(--ease)}
+.btn-primary{background:var(--cobalt);color:#fff}
+.btn-primary:hover{background:var(--cobalt-2)}
+.btn-primary:disabled{opacity:.6;cursor:progress}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.msg{padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(47,91,255,.12);font-size:14px}
+.err{color:#ffb3bb;font-size:13.5px;min-height:1.2em}
+.alt{display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.alt .btn{width:100%}
+.note{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#2f5bff"/><circle cx="10" cy="16" r="3.2" fill="#fff"/><path d="M13 16h3.5M16.5 16 21 9.5M16.5 16H22M16.5 16 21 22.5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="22.6" cy="8.6" r="2.1" fill="#fff"/><circle cx="23.6" cy="16" r="2.1" fill="#cfd8ff"/><circle cx="22.6" cy="23.4" r="2.1" fill="#fff"/></svg>Mega Skill</a>
+  <a href="index.html">Back to site</a>
+</header>
+<main class="wrap">
+  <section class="card" aria-labelledby="t">
+    <div style="display:grid;gap:8px"><h1 id="t">Sign in</h1><p class="sub">Use the email from your purchase and your password to open your skills and lessons.</p></div>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <form id="form">
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="pass" type="password" autocomplete="current-password" minlength="8" required></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit" id="go">Sign in</button>
+    </form>
+    <div class="alt">
+      <p>Don't have access yet?</p>
+      <a class="btn btn-ghost" href="index.html#pricing">Get Mega Skill</a>
+      <p class="note">Just bought it? After paying you're signed in automatically and asked to create a password. Forgot it? Reply to your purchase receipt and we'll help.</p>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* same Supabase project as course.html (the URL and publishable key are meant to be public) */
+const BACKEND = { url: "https://gpxddwkgttlngbafvspz.supabase.co", key: "sb_publishable_nSyhGOQdH9iAPf_XHTZzQg_jrsa7Xdf" };
+const sb = window.supabase ? window.supabase.createClient(BACKEND.url, BACKEND.key) : null;
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+/* where to go after signing in: only a course.html hash like "#skills" or "#l=vfx" */
+const next = /^#(skills|l=[\w-]+)$/.test(q.get("next") || "") ? q.get("next") : "#skills";
+console.assert(/^#(skills|l=[\w-]+)$/.test("#l=vfx") && !/^#(skills|l=[\w-]+)$/.test("javascript:alert(1)"), "next filter");
+const go = () => location.replace("course.html" + next);
+
+const MESSAGES = {
+  paid: "Your payment is confirmed. Sign in with your email and password.",
+  pending: "We couldn't confirm your payment yet. Try again in a minute. If it still fails, reply to your receipt and we'll help.",
+  out: "You're signed out."
+};
+if (MESSAGES[q.get("m")]) { $("msg").textContent = MESSAGES[q.get("m")]; $("msg").hidden = false; }
+/* the purchase email is handed over in sessionStorage, never in the URL */
+let buyerEmail = "";
+try { buyerEmail = sessionStorage.getItem("ms-email") || ""; sessionStorage.removeItem("ms-email"); } catch {}
+if (buyerEmail) { $("email").value = buyerEmail; $("pass").focus(); } else { $("email").focus(); }
+
+(async () => {
+  if (!sb) { $("err").textContent = "Sign-in is unavailable right now. Refresh the page in a moment."; $("go").disabled = true; return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && q.get("m") !== "out") go();   // already signed in
+})();
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!sb) return;
+  $("go").disabled = true; $("err").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  $("go").disabled = false;
+  if (error) { $("err").textContent = "Wrong email or password. Forgot it? Reply to your purchase receipt and we'll help."; return; }
+  go();
+});
+</script>
+</body>
+</html>
